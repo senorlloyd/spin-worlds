@@ -607,7 +607,7 @@ function rivalAt(q,t){const e=clamp(t*RACE*10,0,NOM.length-1.01),x=e/10/NT,grid=
 function raceReset(){Object.assign(race,{t:0,secs:0,started:false,place:OF,note:'',noteT:0,good:false});for(const q of rivals){q.s=q.old=rivalAt(q,0);q.v=0;q.ahead=true}}
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 function raceNote(m,good){race.note=m;race.good=good;race.noteT=2.6;if(good&&race.t>12)sound.chime('pass')}
-function raceStep(d){if(!race.started){if(st.cad<=20)return;race.started=true;sound.chime('harder')}
+function raceStep(d){if(!(d>0))return;if(!race.started){if(st.cad<=20)return;race.started=true;sound.chime('harder')}
   race.t+=d;for(const q of rivals){q.s=Math.max(q.old,rivalAt(q,race.t));const v=(q.s-q.old)/d/GROUND;q.v+=(v-q.v)*Math.min(1,d*3);q.old=q.s;const p=STEPS.find(p=>q.s<p.s0+p.len)||STEPS.at(-1);q.ph+=(p.lo+p.hi)/120*TAU*d*clamp(q.v/4);q.roll+=q.v*1.6*d/.35;q.up+=((p.up&&q.i%3?1:0)-q.up)*Math.min(1,d*3);
     if(st.done)continue;const g=q.s-st.s;if(q.ahead&&g<-1.5){q.ahead=false;raceNote(`You passed ${q.name}`,true)}else if(!q.ahead&&g>1.5){q.ahead=true;raceNote(`${q.name} passed you`,false)}}
   race.noteT=Math.max(0,race.noteT-d);if(!st.done){race.place=1+rivals.filter(q=>q.ahead).length;race.secs=race.t}}
@@ -621,7 +621,7 @@ function placeRivals(){if(!RACE)return;const near=rivals.map(q=>[q.s-st.s,q]).fi
   const n=near.find(a=>a[0]>5);tag.visible=!!n&&race.started&&!st.done;if(tag.visible){const q=n[1],k=clamp(n[0]*.05,.9,5);if(tagN!==q.name){tagN=q.name;const x=tagC.getContext('2d');x.clearRect(0,0,256,64);x.font='600 40px "Barlow Condensed","Arial Narrow",sans-serif';const w=x.measureText(tagN).width+34;x.fillStyle='rgba(13,22,36,.78)';x.beginPath();x.roundRect(128-w/2,4,w,54,14);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(tagN,128,33);tagT.needsUpdate=true}tag.scale.set(k*1.7,k*.425,1);tag.position.set(q.rig.position.x,q.rig.position.y+2.05+k*.2,q.rig.position.z)}}
 /* standings: two riders either side of you */
 function board(){const v=Math.max(3,st.v)*GROUND,by=(a,b)=>b.s-a.s,row=q=>({n:q.name,g:(q.s-st.s)/v}),all=[...rivals.filter(q=>q.ahead).sort(by).map(row),{n:RIDER?.name||'You',me:1},...rivals.filter(q=>!q.ahead).sort(by).map(row)],f=clamp(all.findIndex(q=>q.me)-2,0,OF-5);
-  $('board').replaceChildren(...all.slice(f,f+5).map((q,j)=>{const o=document.createElement('div');if(q.me)o.className='me';for(const x of[f+j+1,q.n,q.me?'':(q.g>0?'+':'\u2212')+mmss(Math.abs(q.g))]){const c=document.createElement('span');c.textContent=x;o.append(c)}return o}))}
+  if(st.done){if(race.boardDone)return;race.boardDone=true}else race.boardDone=false;$('board').replaceChildren(...all.slice(f,f+5).map((q,j)=>{const o=document.createElement('div');if(q.me)o.className='me';for(const x of[f+j+1,q.n,q.me?'':(q.g>0?'+':'\u2212')+mmss(Math.abs(q.g))]){const c=document.createElement('span');c.textContent=x;o.append(c)}return o}))}
 
 /* ---------- ride state ---------- */
 const st={s:4,T:0,v:6,cad:80,want:80,auto:true,hr:96,ph:0,roll:0,gap:11,t:0,up:0,off:0,dist:0,rev:0,done:false};
@@ -762,10 +762,11 @@ function finish(){st.done=true;sound.chime('done');summary();hud()}
 /* ---------- loop: drops resolution if the machine can't keep up ---------- */
 let pr=Math.min(devicePixelRatio||1,1.75),slowN=0,last=0;
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=(w<h?72:58)+rush*15;cam.updateProjectionMatrix();if(!on)R.render(scene,cam)}
+let raf=0;
 function frame(now){if(!on)return;const raw=(now-last)/1000;last=now;{let q=Math.min(1,raw||0);do{step(Math.min(.05,q));q-=.05}while(q>.001)}place();R.render(scene,cam);cueCard();
   if(raw>.03&&raw<.5)slowN++;else slowN=Math.max(0,slowN-.5);if(slowN>45&&pr>.6){pr=Math.max(.6,pr*.82);slowN=0;size()}
-  if(now-hudT>200){hudT=now;hud()}requestAnimationFrame(frame)}
-const go=v=>{on=v;sound.level();if(!v)cueCard();$('play').textContent=on?'Pause':'Ride';hud();if(on){last=performance.now();requestAnimationFrame(frame)}};
+  if(now-hudT>200){hudT=now;hud()}raf=requestAnimationFrame(frame)}
+const go=v=>{on=v;sound.level();if(!v)cueCard();$('play').textContent=on?'Pause':'Ride';hud();if(on){last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}};
 if(RACE){$('skip').style.display='none';$('board').hidden=false;raceReset()}
 const still=()=>{if(!on){place();hud();R.render(scene,cam)}};
 const nudge=d=>{if(live.on)return;st.auto=false;$('auto').setAttribute('aria-pressed','false');$('auto').textContent='Manual rider';st.want=clamp(Math.round(st.want)+d,0,125)};
