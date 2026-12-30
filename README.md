@@ -11,6 +11,10 @@ Then double-click **Spin Worlds** on the desktop. Alt+F4 closes it.
 
 Reed switch: one wire to pin 11, the other to pin 25, with the Pi unplugged. Open **Bike setup** from the start screen to check the sensors and count your flywheel turns.
 
+## Racing
+
+Pick a course under **Race 19 riders**, or press **Race it** on any workout. The race starts when you pedal and ends at the finish line, so riding faster gets you there sooner. The other riders keep their own pace. They never slow down for you or chase you. Holding the middle of every target finishes near the front on easy and about 5th on medium. On hard you have to beat the targets to win.
+
 ## Get the newest version
 
     spin-update
@@ -30,7 +34,7 @@ Download the ZIP from the green Code button, unzip it and double-click `try-on-w
 | * | go back | choose a world |
 | 0 | | pause or ride |
 | 7 | | end the ride |
-| + | | skip to the next cue |
+| + | | skip to the next cue (not in races) |
 | / | | change the light |
 | . | | hide or show stats |
 | 5 | | sound on or off |

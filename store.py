@@ -127,6 +127,10 @@ class Store:
                 "finished": bool(d.get("finished")), "seconds": n("seconds", 86400), "miles": n("miles", 1000),
                 "calories": n("calories", 20000), "avg_mph": n("avg_mph", 100), "max_mph": n("max_mph", 100),
                 "avg_rpm": n("avg_rpm", 300), "avg_bpm": n("avg_bpm", 250), "max_bpm": n("max_bpm", 250)}
+        race = d.get("race")
+        if isinstance(race, dict):
+            ride["race"] = {"place": int(number(race.get("place"), 1, 99, "Place")), "of": int(number(race.get("of"), 1, 99, "Riders")),
+                            "level": str(race.get("level") or "")[:8]}
         with self.lock:
             self.rider(rider)
             self.write(self.dir / "rides" / rider / f"{rid}.json", {**ride, "samples": clean})

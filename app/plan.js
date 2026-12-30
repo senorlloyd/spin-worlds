@@ -24,3 +24,10 @@ export const seconds=blocks=>blocks.reduce((a,b)=>a+b.times*b.steps.reduce((c,q)
 export function expand(blocks){let y=20,top=20;const a=blocks.flatMap(b=>Array.from({length:b.times},()=>b.steps).flat()).map(q=>{
   y=q.to??(q.road==='climb'?y+q.sec*Math.min(.45,.0021*power((q.lo+q.hi)/2,q.ten)):q.road==='down'?Math.max(20,y-q.sec*.5):y);top=Math.max(top,y);return[q.name,q.sec,q.ten,q.lo,q.hi,q.up?1:0,y]});
   const k=Math.min(1,106/Math.max(1,top-20));for(const q of a)q[6]=20+(q[6]-20)*k;return a}
+/* race courses: the finish is a distance, so riding faster gets you there sooner. sec is the time at target rpm */
+export const COURSES=[
+ {id:'sprint',name:'Village sprint',blocks:[one(s('Roll out',60,4,80,92)),one(s('Village road',90,5,82,94)),one(s('Short climb',60,7,64,76,'climb')),one(s('Over the top',30,8,58,70,'climb',true)),one(s('Fast descent',60,4,90,104,'down')),one(s('Sunflower flats',90,5,84,96)),one(s('Final sprint',45,6,96,110))]},
+ {id:'hills',name:'Two hills',blocks:[one(s('Roll out',90,4,80,92)),one(s('First hill',120,6,66,78,'climb')),one(s('Attack',30,7,64,76,'climb',true)),one(s('Fast descent',75,4,90,104,'down')),one(s('Valley road',120,5,82,94)),one(s('Second hill',120,7,62,74,'climb')),one(s('Attack',30,8,58,70,'climb',true)),one(s('Long descent',90,4,90,104,'down')),one(s('Chase',120,5,86,98)),one(s('Final sprint',45,6,96,110))]},
+ {id:'grand',name:'Grand loop',blocks:[one(s('Roll out',120,4,80,92)),one(s('Rolling road',150,5,80,92)),one(s('Long climb',180,6,66,78,'climb')),one(s('Long climb',120,7,62,74,'climb')),one(s('Attack',30,8,58,70,'climb',true)),one(s('Fast descent',120,4,90,104,'down')),{times:3,steps:[s('Surge',30,6,94,108),s('Hold the wheel',60,5,80,92)]},one(s('Last climb',120,7,62,74,'climb')),one(s('Descent',90,4,90,104,'down')),one(s('Chase',90,5,86,98)),one(s('Final sprint',60,6,96,110))]},
+ {id:'classic',name:'Classic 30',blocks:CLASSIC}
+];
